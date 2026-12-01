@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alina's Wishlist</title>
+  <!-- Retro Pixel Fonts with Monospace Fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       RETRO PIXEL THEME & DESIGN TOKENS
+       ========================================= */
+    :root {
+      --bg-deep: #1a1625;
+      --bg-card: #262038;
+      --bg-card-inner: #1f1a2e;
+      --cream: #f4e4bc;
+      --pink: #ff7eb6;
+      --cyan: #7ee8fa;
+      --gold: #ffd166;
+      --mint: #6ee7b7;
+      --coral: #ff6b6b;
+      --border-dark: #0e0b16;
+      --text-muted: #b8add2;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-body: 'VT323', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-deep);
+      color: var(--cream);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.4;
+      -webkit-font-smoothing: none;
+    }
+
+    /* Subtle CRT Scanline Overlay */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.35;
+    }
+
+    /* Crisp Stepped Pixel Borders */
+    .pixel-box {
+      background-color: var(--bg-card);
+      position: relative;
+      border: 4px solid var(--cream);
+      box-shadow:
+        0 -4px 0 0 var(--border-dark),
+        0 4px 0 0 var(--border-dark),
+        -4px 0 0 0 var(--border-dark),
+        4px 0 0 0 var(--border-dark),
+        0 8px 0 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .pixel-box-dashed {
+      background-color: rgba(38, 32, 56, 0.55);
+      border: 4px dashed #594d7a;
+      box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.3);
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* =========================================
+       HEADER & TWINKLING PIXEL STARS
+       ========================================= */
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .sfx-btn {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      background: var(--bg-card);
+      color: var(--cyan);
+      border: 3px solid var(--cyan);
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 0 0 var(--border-dark);
+      transition: transform 0.08s steps(1);
+    }
+
+    .sfx-btn:hover {
+      background: #2f2846;
+      color: #ffffff;
+    }
+
+    .sfx-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 var(--border-dark);
+    }
+
+    .sfx-btn.muted {
+      color: var(--text-muted);
+      border-color: #6b5f8c;
+    }
+
+    .site-header {
+      text-align: center;
+      padding: 28px 16px 24px;
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stars-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pixel-star {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--gold);
+      box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.3);
+      animation: twinkle var(--dur, 2.4s) steps(2, end) infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .pixel-star.cyan { background: var(--cyan); }
+    .pixel-star.pink { background: var(--pink); }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.75); }
+    }
+
+    .site-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(20px, 4.8vw, 32px);
+      color: var(--gold);
+      text-shadow:
+        4px 4px 0 var(--border-dark),
+        -2px -2px 0 #5b3b8c;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      position: relative;
+      z-index: 2;
+    }
+
+    .site-subtitle {
+      font-family: var(--font-body);
+      font-size: clamp(20px, 3.5vw, 26px);
+      color: var(--cyan);
+      letter-spacing: 0.5px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* =========================================
+       WISHLIST ITEM CARDS
+       ========================================= */
+    .wishlist-card {
+      padding: 24px;
+      margin-bottom: 34px;
+    }
+
+    @media (max-width: 540px) {
+      .wishlist-card {
+        padding: 16px;
+      }
+    }
+
+    .item-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+      border-bottom: 4px solid #3c3357;
+      padding-bottom: 16px;
+    }
+
+    .item-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(14px, 3vw, 20px);
+      color: var(--cream);
+      text-shadow: 3px 3px 0 var(--border-dark);
+      line-height: 1.5;
+    }
+
+    .item-title .item-num {
+      color: var(--pink);
+    }
+
+    .item-subtitle {
+      font-family: var(--font-body);
+      font-size: clamp(19px, 3vw, 23px);
+      color: var(--cyan);
+      letter-spacing: 0.5px;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pixel-badge {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 6px 10px;
+      line-height: 1.4;
+      display: inline-block;
+      border: 2px solid;
+      box-shadow: 2px 2px 0 var(--border-dark);
+    }
+
+    .badge-cyan {
+      background: rgba(126, 232, 250, 0.14);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .badge-pink {
+      background: rgba(255, 126, 182, 0.14);
+      color: var(--pink);
+      border-color: var(--pink);
+    }
+
+    .badge-mint {
+      background: rgba(110, 231, 183, 0.14);
+      color: var(--mint);
+      border-color: var(--mint);
+    }
+
+    .item-desc {
+      font-size: clamp(20px, 3vw, 24px);
+      color: var(--cream);
+      background: var(--bg-card-inner);
+      border: 3px solid #3c3357;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      line-height: 1.38;
+    }
+
+    /* =========================================
+       EMBEDDED PIXEL MINI-GAME CABINET
+       ========================================= */
+    .game-cabinet {
+      background: #14101f;
+      border: 4px solid var(--gold);
+      padding: 12px;
+      margin-bottom: 24px;
+      box-shadow:
+        inset 0 0 0 3px #3a2e54,
+        0 6px 0 0 var(--border-dark);
+    }
+
+    .game-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .game-label {
+      font-family: var(--font-pixel);
+      font-size: clamp(9px, 2.2vw, 12px);
+      color: var(--gold);
+    }
+
+    .game-hud-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .game-hud-score {
+      font-family: var(--font-pixel);
+      font-size: clamp(8px, 2vw, 11px);
+      color: var(--mint);
+      background: #231d33;
+      padding: 6px 10px;
+      border: 2px solid var(--mint);
+    }
+
+    .game-hud-weight {
+      font-family: var(--font-pixel);
+      font-size: clamp(8px, 2vw, 10px);
+      color: var(--cyan);
+      background: #1d2838;
+      padding: 6px 8px;
+      border: 2px solid var(--cyan);
+    }
+
+    /* Always-Accessible QUIT Button in HUD */
+    .hud-quit-btn {
+      font-family: var(--font-pixel);
+      font-size: clamp(8px, 2vw, 10px);
+      background: var(--coral);
+      color: #ffffff;
+      border: 2px solid var(--border-dark);
+      padding: 6px 10px;
+      cursor: pointer;
+      box-shadow:
+        inset -2px -2px 0 0 #b83b3b,
+        inset 2px 2px 0 0 #ff9e9e,
+        0 3px 0 0 var(--border-dark);
+      transition: transform 0.08s steps(1);
+    }
+
+    .hud-quit-btn:hover {
+      background: #ff8585;
+    }
+
+    .hud-quit-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 0 var(--border-dark);
+    }
+
+    .hud-quit-btn.hidden {
+      display: none;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1c162b;
+      border: 3px solid var(--border-dark);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+
+    /* Game Overlays (Start & Victory) */
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 16, 31, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      z-index: 5;
+    }
+
+    .game-overlay.hidden {
+      display: none;
+    }
+
+    .overlay-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(12px, 3vw, 19px);
+      color: var(--gold);
+      text-shadow: 3px 3px 0 var(--border-dark);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .overlay-title.victory {
+      color: var(--mint);
+    }
+
+    .overlay-text {
+      font-family: var(--font-body);
+      font-size: clamp(18px, 2.8vw, 23px);
+      color: var(--cream);
+      max-width: 440px;
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+
+    .overlay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Retro Chunky Pixel Buttons */
+    .pixel-btn {
+      font-family: var(--font-pixel);
+      font-size: clamp(10px, 2.3vw, 12px);
+      padding: 11px 18px;
+      cursor: pointer;
+      border: 3px solid var(--border-dark);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      transition: transform 0.08s steps(1);
+    }
+
+    .pixel-btn-gold {
+      background: var(--gold);
+      color: var(--border-dark);
+      box-shadow:
+        inset -3px -3px 0 0 #d49b2a,
+        inset 3px 3px 0 0 #fff0b8,
+        0 5px 0 0 var(--border-dark);
+    }
+
+    .pixel-btn-gold:hover { background: #ffe08a; }
+    .pixel-btn-gold:active {
+      transform: translateY(4px);
+      box-shadow: inset -2px -2px 0 0 #d49b2a, 0 1px 0 0 var(--border-dark);
+    }
+
+    .pixel-btn-pink {
+      background: var(--pink);
+      color: var(--border-dark);
+      box-shadow:
+        inset -3px -3px 0 0 #c94b84,
+        inset 3px 3px 0 0 #ffb8d8,
+        0 5px 0 0 var(--border-dark);
+    }
+
+    .pixel-btn-pink:hover { background: #ff99c7; }
+    .pixel-btn-pink:active {
+      transform: translateY(4px);
+      box-shadow: inset -2px -2px 0 0 #c94b84, 0 1px 0 0 var(--border-dark);
+    }
+
+    .pixel-btn-coral {
+      background: var(--coral);
+      color: #ffffff;
+      box-shadow:
+        inset -3px -3px 0 0 #b83b3b,
+        inset 3px 3px 0 0 #ffa3a3,
+        0 5px 0 0 var(--border-dark);
+    }
+
+    .pixel-btn-coral:hover { background: #ff8585; }
+    .pixel-btn-coral:active {
+      transform: translateY(4px);
+      box-shadow: inset -2px -2px 0 0 #b83b3b, 0 1px 0 0 var(--border-dark);
+    }
+
+    /* Cajón Jam On-Screen Drum Pads */
+    .cajon-pads {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .drum-pad-btn {
+      font-family: var(--font-pixel);
+      font-size: clamp(9px, 2.2vw, 11px);
+      padding: 12px 10px;
+      cursor: pointer;
+      border: 3px solid var(--border-dark);
+      color: var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.06s steps(1);
+    }
+
+    .drum-pad-btn .pad-key {
+      font-family: var(--font-body);
+      font-size: 16px;
+      opacity: 0.85;
+    }
+
+    .drum-pad-bass {
+      background: #ff9f43;
+      box-shadow:
+        inset -3px -3px 0 0 #c96f18,
+        inset 3px 3px 0 0 #ffd2a1,
+        0 4px 0 0 var(--border-dark);
+    }
+
+    .drum-pad-bass:active,
+    .drum-pad-bass.pressed {
+      transform: translateY(3px);
+      background: #ffb770;
+      box-shadow: inset -2px -2px 0 0 #c96f18, 0 1px 0 0 var(--border-dark);
+    }
+
+    .drum-pad-slap {
+      background: var(--cyan);
+      box-shadow:
+        inset -3px -3px 0 0 #3ea8bd,
+        inset 3px 3px 0 0 #c7f7ff,
+        0 4px 0 0 var(--border-dark);
+    }
+
+    .drum-pad-slap:active,
+    .drum-pad-slap.pressed {
+      transform: translateY(3px);
+      background: #a8f0fc;
+      box-shadow: inset -2px -2px 0 0 #3ea8bd, 0 1px 0 0 var(--border-dark);
+    }
+
+    /* =========================================
+       ORDER / LINK SECTION
+       ========================================= */
+    .order-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .shipping-note {
+      font-family: var(--font-body);
+      font-size: 19px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       LOCKED PLACEHOLDER CARD (#03)
+       ========================================= */
+    .placeholder-card {
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .placeholder-icon {
+      font-family: var(--font-pixel);
+      font-size: 20px;
+      color: #7c6ca6;
+    }
+
+    .placeholder-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(11px, 2.6vw, 14px);
+      color: #9e8ec7;
+      line-height: 1.6;
+    }
+
+    .blink-cursor {
+      display: inline-block;
+      width: 10px;
+      height: 14px;
+      background: var(--pink);
+      vertical-align: middle;
+      margin-left: 6px;
+      animation: blink 1s steps(2, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .site-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 18px;
+      color: #796c99;
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Retro CRT Scanlines -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- Top Sound Control -->
+    <div class="top-controls">
+      <button id="sfxToggleBtn" class="sfx-btn" type="button" aria-label="Toggle 8-bit sound effects">
+        <span>♪</span>
+        <span id="sfxLabel">SFX: ON</span>
+      </button>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header pixel-box">
+      <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+      <h1 class="site-title">★ Alina's Wishlist ★</h1>
+      <p class="site-subtitle">Pick a wish &amp; play its little pixel game! (Press ESC anytime to quit a game)</p>
+    </header>
+
+    <main id="wishlist-container">
+      <!-- =========================================
+           WISHLIST ITEM #01: ZEROWRITER INK
+           ========================================= -->
+      <article class="wishlist-card pixel-box" id="item-01">
+        <div class="item-header">
+          <h2 class="item-title">
+            <span class="item-num">#01</span> ZEROWRITER INK
+          </h2>
+          <div class="badges-row">
+            <span class="pixel-badge badge-pink">🌍 INTERNATIONAL SHIPPING (SHIPS TO TURKEY)</span>
+            <span class="pixel-badge badge-cyan">E-PAPER WORD PROCESSOR</span>
+          </div>
+        </div>
+
+        <p class="item-desc">
+          I love my classic typewriter, but it's way too big to take with me every time I go out, and every time I go out, I have a muse visiting me and I want to write, so this e-paper word processor would be really helpful.
+        </p>
+
+        <!-- Mini-Game #1: Help Alina Write! -->
+        <section class="game-cabinet" aria-label="Help Alina Write Mini-Game">
+          <div class="game-top-bar">
+            <span class="game-label">MINI-GAME: HELP ALINA WRITE!</span>
+            <div class="game-hud-right">
+              <span class="game-hud-score" id="writePagesHud">PAGES: 0 / 5</span>
+              <button id="writeQuitHudBtn" class="hud-quit-btn hidden" type="button" title="Quit game (ESC)">
+                ✕ QUIT
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="writeGameCanvas" class="game-canvas" width="240" height="135"></canvas>
+
+            <!-- Start Screen Overlay -->
+            <div class="game-overlay" id="writeStartOverlay">
+              <h3 class="overlay-title">HELP ALINA WRITE!</h3>
+              <p class="overlay-text">
+                Click the glowing muse bubble when it appears so Alina can sit down with her Zerowriter Ink and finish 5 pages!
+              </p>
+              <button id="writeStartBtn" class="pixel-btn pixel-btn-gold" type="button">
+                ▶ START GAME
+              </button>
+            </div>
+
+            <!-- Victory Screen Overlay -->
+            <div class="game-overlay hidden" id="writeVictoryOverlay">
+              <h3 class="overlay-title victory">★ STORY COMPLETE! ★</h3>
+              <p class="overlay-text">
+                Yay! You helped Alina meet the muse 5 times and finish her short story on the go!
+              </p>
+              <div class="overlay-actions">
+                <button id="writePlayAgainBtn" class="pixel-btn pixel-btn-gold" type="button">
+                  ↻ PLAY AGAIN
+                </button>
+                <button id="writeVictoryQuitBtn" class="pixel-btn pixel-btn-coral" type="button">
+                  ✕ QUIT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Order / Product Link -->
+        <div class="order-section">
+          <a
+            href="https://zerowriter.ink/products/zerowriter-ink"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn pixel-btn-pink order-link-btn"
+          >
+            ORDER LINK ↗
+          </a>
+        </div>
+      </article>
+
+      <!-- =========================================
+           WISHLIST ITEM #02: XTEINK X4 PRO
+           ========================================= -->
+      <article class="wishlist-card pixel-box" id="item-02">
+        <div class="item-header">
+          <h2 class="item-title">
+            <span class="item-num">#02</span> XTEINK X4 PRO (SPACE BLACK)
+          </h2>
+          <p class="item-subtitle">Compact Magnetic E-Book Reader • Space Black</p>
+          <div class="badges-row">
+            <span class="pixel-badge badge-mint">🇹🇷 AVAILABLE IN TURKEY</span>
+            <span class="pixel-badge badge-cyan">POCKET-SIZED TRAVEL READER</span>
+          </div>
+        </div>
+
+        <p class="item-desc">
+          I move a lot and every time I have to pack my bags, I'm like, fuck, why did I buy so many books? Now I have to leave a bunch of them behind somewhere. At the same time, I don't really want to stop buying books, so I've been thinking about getting an e-reader for ages, but it's just never the right time. Maybe it is now.
+        </p>
+
+        <!-- Mini-Game #2: Pocket Library! -->
+        <section class="game-cabinet" aria-label="Pocket Library Mini-Game">
+          <div class="game-top-bar">
+            <span class="game-label">MINI-GAME: POCKET LIBRARY!</span>
+            <div class="game-hud-right">
+              <span class="game-hud-weight">WEIGHT: 0g</span>
+              <span class="game-hud-score" id="booksHud">BOOKS: 0 / 10</span>
+              <button id="booksQuitHudBtn" class="hud-quit-btn hidden" type="button" title="Quit game (ESC)">
+                ✕ QUIT
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="booksGameCanvas" class="game-canvas" width="240" height="135"></canvas>
+
+            <!-- Start Screen Overlay -->
+            <div class="game-overlay" id="booksStartOverlay">
+              <h3 class="overlay-title">POCKET LIBRARY!</h3>
+              <p class="overlay-text">
+                Click or tap the falling heavy books to zap them into Alina's tiny magnetic Xteink X4 Pro! Pack 10 books with 0g added!
+              </p>
+              <button id="booksStartBtn" class="pixel-btn pixel-btn-gold" type="button">
+                ▶ START GAME
+              </button>
+            </div>
+
+            <!-- Victory Screen Overlay -->
+            <div class="game-overlay hidden" id="booksVictoryOverlay">
+              <h3 class="overlay-title victory">★ PACKED &amp; READY! ★</h3>
+              <p class="overlay-text">
+                10 books packed into the Xteink X4 Pro—and her suitcase is still feather-light!
+              </p>
+              <div class="overlay-actions">
+                <button id="booksPlayAgainBtn" class="pixel-btn pixel-btn-gold" type="button">
+                  ↻ PLAY AGAIN
+                </button>
+                <button id="booksVictoryQuitBtn" class="pixel-btn pixel-btn-coral" type="button">
+                  ✕ QUIT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Order / Product Link -->
+        <div class="order-section">
+          <a
+            href="https://aydinlarticaret.com/xteink-x4-pro-kompakt-miknatisli-e-kitap-okuyucu-space-black/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn pixel-btn-pink order-link-btn"
+          >
+            ORDER LINK ↗
+          </a>
+        </div>
+      </article>
+
+      <!-- =========================================
+           WISHLIST ITEM #03: TRAVEL STRAP CAJÓN DRUM
+           ========================================= -->
+      <article class="wishlist-card pixel-box" id="item-03">
+        <div class="item-header">
+          <h2 class="item-title">
+            <span class="item-num">#03</span> TRAVEL STRAP CAJÓN DRUM
+          </h2>
+          <p class="item-subtitle">Askılı Cajon Küçük • Compact Travel Percussion</p>
+          <div class="badges-row">
+            <span class="pixel-badge badge-mint">🇹🇷 AVAILABLE IN TURKEY</span>
+            <span class="pixel-badge badge-cyan">PORTABLE STRAP CAJÓN</span>
+          </div>
+        </div>
+
+        <p class="item-desc">
+          After all, I'm a musician too, not only a writer and a reader. I'm always happy to add yet another musical instrument to my collection.
+        </p>
+
+        <!-- Mini-Game #3: Cajón Jam! -->
+        <section class="game-cabinet" aria-label="Cajon Jam Rhythm Mini-Game">
+          <div class="game-top-bar">
+            <span class="game-label">MINI-GAME: CAJÓN JAM!</span>
+            <div class="game-hud-right">
+              <span class="game-hud-weight" id="cajonStreakHud">STREAK: 0</span>
+              <span class="game-hud-score" id="cajonBeatsHud">BEATS: 0 / 24</span>
+              <button id="cajonQuitHudBtn" class="hud-quit-btn hidden" type="button" title="Quit game (ESC)">
+                ✕ QUIT
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="cajonGameCanvas" class="game-canvas" width="240" height="135"></canvas>
+
+            <!-- Start Screen Overlay -->
+            <div class="game-overlay" id="cajonStartOverlay">
+              <h3 class="overlay-title">CAJÓN JAM!</h3>
+              <p class="overlay-text">
+                Feel the BOOM - BOOM - CRACK! Tap BOOM (A / ←) and CRACK (D / →) in rhythm when the notes hit the target zone!
+              </p>
+              <button id="cajonStartBtn" class="pixel-btn pixel-btn-gold" type="button">
+                ▶ START GAME
+              </button>
+            </div>
+
+            <!-- Victory Screen Overlay -->
+            <div class="game-overlay hidden" id="cajonVictoryOverlay">
+              <h3 class="overlay-title victory">★ WE WILL ROCK YOU! ★</h3>
+              <p class="overlay-text" id="cajonVictoryText">
+                Awesome groove! You rocked the stadium beat on Alina's travel cajón!
+              </p>
+              <div class="overlay-actions">
+                <button id="cajonPlayAgainBtn" class="pixel-btn pixel-btn-gold" type="button">
+                  ↻ PLAY AGAIN
+                </button>
+                <button id="cajonVictoryQuitBtn" class="pixel-btn pixel-btn-coral" type="button">
+                  ✕ QUIT
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- On-Screen Touch / Click Drum Pads -->
+          <div class="cajon-pads">
+            <button id="bassPadBtn" class="drum-pad-btn drum-pad-bass" type="button">
+              <span>● BOOM (KICK)</span>
+              <span class="pad-key">[ A / ← ]</span>
+            </button>
+            <button id="slapPadBtn" class="drum-pad-btn drum-pad-slap" type="button">
+              <span>✦ CRACK (SNARE)</span>
+              <span class="pad-key">[ D / → ]</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Order / Product Link -->
+        <div class="order-section">
+          <a
+            href="https://okecajon.com/cajon/askili-cajon-kucuk/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn pixel-btn-pink order-link-btn"
+          >
+            ORDER LINK ↗
+          </a>
+        </div>
+      </article>
+
+      <!-- =========================================
+           WISHLIST ITEM #04: STYLOPHONE S1 (PINK)
+           ========================================= -->
+      <article class="wishlist-card pixel-box" id="item-04">
+        <div class="item-header">
+          <h2 class="item-title">
+            <span class="item-num">#04</span> STYLOPHONE S1 — POCKET SYNTHESIZER (PINK)
+          </h2>
+          <p class="item-subtitle">The Original Pocket Synthesizer • Pink Edition</p>
+          <div class="badges-row">
+            <span class="pixel-badge badge-mint">🇹🇷 AVAILABLE IN TURKEY</span>
+            <span class="pixel-badge badge-pink">POCKET ANALOG SYNTH</span>
+          </div>
+        </div>
+
+        <p class="item-desc">
+          One more musical instrument for my collection! It's portable so I can take it with me anytime, and it can help me catch the muse on the go. David Bowie actually used a Stylophone on 'Space Oddity', so maybe I'll write my own hit on one of these.
+        </p>
+
+        <!-- Mini-Game #4: Space Oddity Synth! -->
+        <section class="game-cabinet" aria-label="Space Oddity Synth Mini-Game">
+          <div class="game-top-bar">
+            <span class="game-label">MINI-GAME: SPACE ODDITY SYNTH!</span>
+            <div class="game-hud-right">
+              <span class="game-hud-weight" id="synthModeHud">RIFF MODE</span>
+              <span class="game-hud-score" id="synthNotesHud">NOTES: 0 / 12</span>
+              <button id="synthQuitHudBtn" class="hud-quit-btn hidden" type="button" title="Quit game (ESC)">
+                ✕ QUIT
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="synthGameCanvas" class="game-canvas" width="240" height="135"></canvas>
+
+            <!-- Start Screen Overlay -->
+            <div class="game-overlay" id="synthStartOverlay">
+              <h3 class="overlay-title">SPACE ODDITY SYNTH!</h3>
+              <p class="overlay-text">
+                Tap the glowing metal keys on Alina's Pink Stylophone (or press 1–9, 0 / A–L) to play the 12-note cosmic riff and guide Alina to the HIT SONG nebula!
+              </p>
+              <button id="synthStartBtn" class="pixel-btn pixel-btn-gold" type="button">
+                ▶ START GAME
+              </button>
+            </div>
+
+            <!-- Victory Screen Overlay -->
+            <div class="game-overlay hidden" id="synthVictoryOverlay">
+              <h3 class="overlay-title victory">★ HIT SONG WRITTEN! ★</h3>
+              <p class="overlay-text">
+                Ground control to Alina! You played the cosmic riff and reached the HIT SONG nebula!
+              </p>
+              <div class="overlay-actions">
+                <button id="synthPlayAgainBtn" class="pixel-btn pixel-btn-gold" type="button">
+                  ↻ PLAY AGAIN
+                </button>
+                <button id="synthFreePlayBtn" class="pixel-btn pixel-btn-pink" type="button">
+                  🎹 FREE PLAY
+                </button>
+                <button id="synthVictoryQuitBtn" class="pixel-btn pixel-btn-coral" type="button">
+                  ✕ QUIT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Order / Product Link -->
+        <div class="order-section">
+          <a
+            href="https://www.do-re.com.tr/stylophone-s1-the-original-pocket-synthesizer-pink?_sgm_campaign=scn_b6b69dd34c000&_sgm_source=103022803101&_sgm_action=click"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn pixel-btn-pink order-link-btn"
+          >
+            ORDER LINK ↗
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      MADE WITH ♥ &amp; 8-BIT PIXELS FOR ALINA
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. RETRO 8-BIT WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO FILES)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+        if (!enabled) return;
+        init();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.blip();
+          return enabled;
+        },
+        blip() {
+          playTone(660, 0.07, 'square', 0.06);
+        },
+        quit() {
+          playTone(440, 0.07, 'square', 0.06, 0);
+          playTone(330, 0.1, 'square', 0.06, 0.07);
+        },
+        inspirationPop() {
+          playTone(587.33, 0.08, 'triangle', 0.09, 0);
+          playTone(880, 0.12, 'triangle', 0.09, 0.07);
+        },
+        catchInspiration() {
+          playTone(523.25, 0.08, 'square', 0.07, 0);
+          playTone(659.25, 0.08, 'square', 0.07, 0.06);
+          playTone(783.99, 0.08, 'square', 0.07, 0.12);
+          playTone(1046.5, 0.16, 'square', 0.08, 0.18);
+        },
+        typeTap() {
+          const pitch = 320 + Math.random() * 140;
+          playTone(pitch, 0.03, 'square', 0.035);
+        },
+        pageDone() {
+          playTone(659.25, 0.09, 'square', 0.07, 0);
+          playTone(987.77, 0.18, 'square', 0.08, 0.08);
+        },
+        zapBook() {
+          playTone(480, 0.05, 'triangle', 0.08, 0);
+          playTone(820, 0.06, 'square', 0.07, 0.04);
+          playTone(1180, 0.1, 'square', 0.07, 0.09);
+        },
+        thud() {
+          playTone(130, 0.12, 'sawtooth', 0.07, 0);
+          playTone(95, 0.14, 'triangle', 0.08, 0.06);
+        },
+        cajonBass() {
+          if (!enabled) return;
+          init();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // Helper for subtle overdrive distortion curve
+          function makeDistortionCurve(amount) {
+            const n = 256, curve = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+              const x = (i * 2) / n - 1;
+              curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+            }
+            return curve;
+          }
+
+          // 1. Deep rock stadium kick drum (pitch-sweeping sine + sub-thump)
+          const kickOsc = ctx.createOscillator();
+          const kickGain = ctx.createGain();
+          kickOsc.type = 'sine';
+          kickOsc.frequency.setValueAtTime(160, now);
+          kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+          kickGain.gain.setValueAtTime(0.45, now);
+          kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          kickOsc.connect(kickGain);
+          kickGain.connect(ctx.destination);
+          kickOsc.start(now);
+          kickOsc.stop(now + 0.25);
+
+          // 2. Overdriven rock bass / low power-chord crunch (E1 + B1)
+          const shaper = ctx.createWaveShaper();
+          shaper.curve = makeDistortionCurve(28);
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(420, now);
+          const crunchGain = ctx.createGain();
+          crunchGain.gain.setValueAtTime(0.16, now);
+          crunchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          [82.41, 123.47].forEach((freq) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.connect(shaper);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          });
+          shaper.connect(lp);
+          lp.connect(crunchGain);
+          crunchGain.connect(ctx.destination);
+        },
+        cajonSlap() {
+          if (!enabled) return;
+          init();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // 1. Heavy rock arena snare body tone
+          const bodyOsc = ctx.createOscillator();
+          const bodyGain = ctx.createGain();
+          bodyOsc.type = 'triangle';
+          bodyOsc.frequency.setValueAtTime(220, now);
+          bodyOsc.frequency.exponentialRampToValueAtTime(110, now + 0.09);
+          bodyGain.gain.setValueAtTime(0.32, now);
+          bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          bodyOsc.connect(bodyGain);
+          bodyGain.connect(ctx.destination);
+          bodyOsc.start(now);
+          bodyOsc.stop(now + 0.15);
+
+          // 2. Crisp filtered noise snare crack
+          const dur = 0.18;
+          const bufferSize = Math.floor(ctx.sampleRate * dur);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'bandpass';
+          hp.frequency.setValueAtTime(1600, now);
+          hp.Q.setValueAtTime(0.7, now);
+          const noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.35, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          noise.connect(hp);
+          hp.connect(noiseGain);
+          noiseGain.connect(ctx.destination);
+          noise.start(now);
+
+          // 3. Crunchy distorted rock guitar power-chord stab (E3 + B3 + E4)
+          const shaper = ctx.createWaveShaper();
+          const n = 256, curve = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            const x = (i * 2) / n - 1;
+            curve[i] = ((3 + 45) * x * 20 * (Math.PI / 180)) / (Math.PI + 45 * Math.abs(x));
+          }
+          shaper.curve = curve;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1100, now);
+          bp.Q.setValueAtTime(0.8, now);
+          const gtrGain = ctx.createGain();
+          gtrGain.gain.setValueAtTime(0.14, now);
+          gtrGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+          [164.81, 246.94, 329.63].forEach((freq) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.connect(shaper);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          });
+          shaper.connect(bp);
+          bp.connect(gtrGain);
+          gtrGain.connect(ctx.destination);
+        },
+        stylophoneNote(freq, duration = 0.28) {
+          if (!enabled) return;
+          init();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // Authentic Stylophone: Sawtooth + Square mix + 5.5Hz Vibrato LFO + Buzzy Bandpass
+          const oscSaw = ctx.createOscillator();
+          const oscSq = ctx.createOscillator();
+          oscSaw.type = 'sawtooth';
+          oscSq.type = 'square';
+          oscSaw.frequency.setValueAtTime(freq, now);
+          oscSq.frequency.setValueAtTime(freq, now);
+
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.setValueAtTime(5.5, now);
+          lfoGain.gain.setValueAtTime(freq * 0.014, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(oscSaw.frequency);
+          lfoGain.connect(oscSq.frequency);
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1400, now);
+          filter.Q.setValueAtTime(1.1, now);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.12, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          oscSaw.connect(filter);
+          oscSq.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          oscSaw.start(now);
+          oscSq.start(now);
+          lfo.start(now);
+          oscSaw.stop(now + duration + 0.02);
+          oscSq.stop(now + duration + 0.02);
+          lfo.stop(now + duration + 0.02);
+        },
+        victory() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.1, 0.2, 0.3, 0.45, 0.56];
+          const durs  = [0.09, 0.09, 0.09, 0.14, 0.1, 0.35];
+          notes.forEach((n, i) => playTone(n, durs[i], 'square', 0.08, times[i]));
+        }
+      };
+    })();
+
+    // Sound Toggle Button
+    const sfxToggleBtn = document.getElementById('sfxToggleBtn');
+    const sfxLabel = document.getElementById('sfxLabel');
+    sfxToggleBtn.addEventListener('click', () => {
+      const on = SoundFX.toggle();
+      sfxLabel.textContent = on ? 'SFX: ON' : 'SFX: OFF';
+      sfxToggleBtn.classList.toggle('muted', !on);
+    });
+
+    document.querySelectorAll('.order-link-btn').forEach((btn) => {
+      btn.addEventListener('click', () => SoundFX.blip());
+    });
+
+    /* =========================================================================
+       2. TWINKLING PIXEL STARS IN HEADER
+       ========================================================================= */
+    (function generateHeaderStars() {
+      const layer = document.getElementById('starsLayer');
+      const colors = ['', 'cyan', 'pink'];
+      for (let i = 0; i < 24; i++) {
+        const star = document.createElement('div');
+        star.className = 'pixel-star ' + colors[i % colors.length];
+        star.style.left = (4 + Math.random() * 92) + '%';
+        star.style.top = (8 + Math.random() * 82) + '%';
+        star.style.setProperty('--dur', (1.6 + Math.random() * 2.2).toFixed(2) + 's');
+        star.style.setProperty('--delay', (Math.random() * 2).toFixed(2) + 's');
+        layer.appendChild(star);
+      }
+    })();
+
+    /* =========================================================================
+       3. SHARED ALINA PIXEL SPRITE RENDERER (USED IN BOTH MINI-GAMES)
+       Features:
+       - Short dark bob haircut
+       - Clearly visible roundish eyeglasses
+       - Casual open jacket over a light shirt/t-shirt
+       - Blue jeans & white/cream sneakers
+       ========================================================================= */
+    function drawPx(ctx, x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawAlinaHead(ctx, x, y, lookingDown = false) {
+      // Short dark bob hair (back & top volume)
+      drawPx(ctx, x - 5, y - 9, 12, 4, '#2c1e26');   // top crown
+      drawPx(ctx, x - 6, y - 7, 3, 7, '#2c1e26');    // short back bob
+      drawPx(ctx, x - 5, y - 8, 9, 2, '#3d2a35');    // subtle hair highlight
+
+      // Face
+      drawPx(ctx, x - 3, y - 6, 9, 7, '#f7d2ba');
+
+      // Short side-swept bangs
+      drawPx(ctx, x - 3, y - 7, 8, 2, '#2c1e26');
+      drawPx(ctx, x + 3, y - 6, 2, 2, '#2c1e26');
+
+      // Roundish Eyeglasses (clearly visible dark frames + light lens glint)
+      const ey = lookingDown ? y - 3 : y - 4;
+      // Left/back lens & Right/front lens
+      drawPx(ctx, x - 1, ey - 1, 4, 4, '#1b1526');   // outer frame 1
+      drawPx(ctx, x, ey, 2, 2, '#d8f3ff');           // lens 1
+      drawPx(ctx, x + 3, ey, 1, 1, '#1b1526');       // bridge
+      drawPx(ctx, x + 4, ey - 1, 4, 4, '#1b1526');   // outer frame 2
+      drawPx(ctx, x + 5, ey, 2, 2, '#d8f3ff');       // lens 2
+      // Eyes behind lenses
+      drawPx(ctx, x + 1, ey + 1, 1, 1, '#1b1526');
+      drawPx(ctx, x + 6, ey + 1, 1, 1, '#1b1526');
+    }
+
+    function drawAlinaSprite(ctx, x, y, mode, animTime) {
+      // Ground shadow
+      drawPx(ctx, x - 7, y + 1, 18, 3, 'rgba(14, 11, 22, 0.45)');
+
+      if (mode === 'SITTING_WRITING') {
+        const handBob = Math.floor(animTime * 14) % 2;
+
+        // Seated blue jeans & sneakers
+        drawPx(ctx, x - 5, y - 4, 13, 4, '#3b6ea5');
+        drawPx(ctx, x + 6, y - 3, 5, 3, '#f4f1ea');  // sneaker
+        drawPx(ctx, x + 6, y - 1, 5, 1, '#b8b0a4');  // sole
+
+        // Open casual jacket over white t-shirt
+        drawPx(ctx, x - 4, y - 14, 10, 10, '#f4e4bc'); // shirt inside
+        drawPx(ctx, x - 5, y - 14, 6, 10, '#4f5d75');  // open jacket back/side
+        drawPx(ctx, x + 3, y - 14, 3, 10, '#4f5d75');  // jacket front lapel
+
+        // Head looking down at Zerowriter Ink
+        drawAlinaHead(ctx, x, y - 16, true);
+
+        // Typing arm
+        drawPx(ctx, x + 2, y - 10 + handBob, 5, 2, '#4f5d75');
+        drawPx(ctx, x + 6, y - 10 + handBob, 2, 2, '#f7d2ba');
+
+        // Zerowriter Ink (e-paper word processor on lap)
+        drawPx(ctx, x + 6, y - 11, 11, 6, '#e6e1d3');
+        drawPx(ctx, x + 7, y - 10, 9, 4, '#ffffff');
+        drawPx(ctx, x + 8, y - 9, 5, 1, '#3b344d');
+        drawPx(ctx, x + 8, y - 7, 3 + handBob * 2, 1, '#3b344d');
+        return;
+      }
+
+      if (mode === 'HOLDING_EREADER') {
+        const breathe = Math.floor(animTime * 2) % 2;
+
+        // Blue jeans
+        drawPx(ctx, x - 2, y - 8, 4, 7, '#3b6ea5');
+        drawPx(ctx, x + 3, y - 8, 4, 7, '#2f5a87');
+        // Sneakers
+        drawPx(ctx, x - 2, y - 2, 5, 2, '#f4f1ea');
+        drawPx(ctx, x + 3, y - 2, 5, 2, '#f4f1ea');
+
+        // Open jacket over cream shirt
+        drawPx(ctx, x - 4, y - 18 + breathe, 12, 10, '#f4e4bc'); // shirt center
+        drawPx(ctx, x - 5, y - 18 + breathe, 4, 10, '#4f5d75');  // left jacket flap
+        drawPx(ctx, x + 5, y - 18 + breathe, 4, 10, '#4f5d75');  // right jacket flap
+
+        // Head
+        drawAlinaHead(ctx, x + 1, y - 20 + breathe, false);
+
+        // Arm holding tiny Space Black Xteink X4 Pro!
+        drawPx(ctx, x + 6, y - 14 + breathe, 6, 3, '#4f5d75');
+        drawPx(ctx, x + 11, y - 14 + breathe, 2, 2, '#f7d2ba');
+        // Space Black compact magnetic e-reader
+        drawPx(ctx, x + 12, y - 18 + breathe, 7, 9, '#1b1d24');  // Space Black bezel
+        drawPx(ctx, x + 13, y - 17 + breathe, 5, 7, '#d8e2e6');  // crisp e-ink screen
+        drawPx(ctx, x + 14, y - 16 + breathe, 3, 1, '#3b4252');  // mini text line
+        drawPx(ctx, x + 14, y - 14 + breathe, 2, 1, '#3b4252');  // mini text line
+        return;
+      }
+
+      if (mode === 'DRUMMING_IDLE' || mode === 'DRUMMING_BASS' || mode === 'DRUMMING_SLAP') {
+        const bounce = (mode !== 'DRUMMING_IDLE') ? -1 : Math.floor(animTime * 4) % 2;
+
+        // Blue jeans & sneakers
+        drawPx(ctx, x - 2, y - 8, 4, 7, '#3b6ea5');
+        drawPx(ctx, x + 3, y - 8, 4, 7, '#2f5a87');
+        drawPx(ctx, x - 2, y - 2, 5, 2, '#f4f1ea');
+        drawPx(ctx, x + 3, y - 2, 5, 2, '#f4f1ea');
+
+        // Open jacket over cream shirt
+        drawPx(ctx, x - 4, y - 18 + bounce, 12, 10, '#f4e4bc');
+        drawPx(ctx, x - 5, y - 18 + bounce, 4, 10, '#4f5d75');
+        drawPx(ctx, x + 5, y - 18 + bounce, 4, 10, '#4f5d75');
+
+        // Cajón strap across shoulder
+        drawPx(ctx, x - 3, y - 18 + bounce, 2, 7, '#1a1625');
+        drawPx(ctx, x - 1, y - 14 + bounce, 3, 2, '#1a1625');
+
+        // Head
+        drawAlinaHead(ctx, x + 1, y - 20 + bounce, false);
+
+        // Compact strapped wooden travel cajón at waist
+        drawPx(ctx, x + 4, y - 13 + bounce, 10, 9, '#8c5332');  // dark wood frame
+        drawPx(ctx, x + 5, y - 12 + bounce, 8, 7, '#d49a6a');   // light birch tapa
+        drawPx(ctx, x + 8, y - 10 + bounce, 2, 3, '#5c341d');   // sound hole detail
+
+        // Drumming hands
+        const bassHit = mode === 'DRUMMING_BASS' ? 2 : 0;
+        const slapHit = mode === 'DRUMMING_SLAP' ? -2 : 0;
+        drawPx(ctx, x + 2, y - 12 + bounce + bassHit, 5, 2, '#4f5d75');
+        drawPx(ctx, x + 6, y - 11 + bounce + bassHit, 2, 2, '#f7d2ba');
+        drawPx(ctx, x + 7, y - 14 + bounce + slapHit, 5, 2, '#4f5d75');
+        drawPx(ctx, x + 11, y - 13 + bounce + slapHit, 2, 2, '#f7d2ba');
+        return;
+      }
+
+      if (mode === 'CELEBRATE_PAGES' || mode === 'CELEBRATE_EREADER') {
+        const jump = Math.abs(Math.sin(animTime * 6)) * 5;
+        const ay = y - jump;
+
+        // Blue jeans & sneakers
+        drawPx(ctx, x - 2, ay - 7, 4, 6, '#3b6ea5');
+        drawPx(ctx, x + 3, ay - 7, 4, 6, '#2f5a87');
+        drawPx(ctx, x - 2, ay - 2, 5, 2, '#f4f1ea');
+        drawPx(ctx, x + 3, ay - 2, 5, 2, '#f4f1ea');
+
+        // Open jacket over shirt
+        drawPx(ctx, x - 4, ay - 17, 12, 10, '#f4e4bc');
+        drawPx(ctx, x - 5, ay - 17, 4, 10, '#4f5d75');
+        drawPx(ctx, x + 5, ay - 17, 4, 10, '#4f5d75');
+
+        // Head
+        drawAlinaHead(ctx, x + 1, ay - 19, false);
+
+        // Raised arms
+        drawPx(ctx, x - 7, ay - 22, 3, 7, '#4f5d75');
+        drawPx(ctx, x + 8, ay - 22, 3, 7, '#4f5d75');
+
+        if (mode === 'CELEBRATE_PAGES') {
+          drawPx(ctx, x + 7, ay - 29, 8, 9, '#ffffff');
+          drawPx(ctx, x + 8, ay - 27, 6, 1, '#5c5273');
+          drawPx(ctx, x + 8, ay - 25, 5, 1, '#5c5273');
+        } else {
+          // Holding up tiny Space Black Xteink X4 Pro
+          drawPx(ctx, x + 8, ay - 29, 7, 9, '#1b1d24');
+          drawPx(ctx, x + 9, ay - 28, 5, 7, '#7ee8fa');
+        }
+        return;
+      }
+
+      // Default: WALKING or IDLE
+      const isWalking = mode === 'WALKING';
+      const frame = isWalking ? Math.floor(animTime * 8) % 4 : 0;
+      const bob = (frame === 1 || frame === 3) ? -1 : 0;
+      const legOffset = frame === 1 ? 2 : frame === 3 ? -2 : 0;
+
+      // Blue jeans
+      drawPx(ctx, x - 1 + legOffset, y - 8, 4, 7, '#3b6ea5');
+      drawPx(ctx, x + 2 - legOffset, y - 8, 4, 7, '#2a527d');
+
+      // Sneakers
+      drawPx(ctx, x - 1 + legOffset, y - 2, 5, 2, '#f4f1ea');
+      drawPx(ctx, x + 2 - legOffset, y - 2, 5, 2, '#f4f1ea');
+
+      // Open casual jacket over cream shirt
+      drawPx(ctx, x - 3, y - 18 + bob, 10, 10, '#f4e4bc'); // shirt
+      drawPx(ctx, x - 4, y - 18 + bob, 5, 10, '#4f5d75');  // open jacket back
+      drawPx(ctx, x + 4, y - 18 + bob, 3, 10, '#4f5d75');  // jacket front edge
+
+      // Swinging jacket sleeve
+      drawPx(ctx, x + 1 - legOffset, y - 15 + bob, 3, 6, '#3d485c');
+
+      // Head with short dark hair & round glasses
+      drawAlinaHead(ctx, x + 1, y - 20 + bob, false);
+    }
+
+    /* =========================================================================
+       GLOBAL ACTIVE GAME TRACKER (FOR ESC KEY QUIT & SINGLE ACTIVE GAME)
+       ========================================================================= */
+    const activeGames = {
+      writeGameQuit: null,
+      booksGameQuit: null,
+      cajonGameQuit: null,
+      synthGameQuit: null,
+      stopOthers(exceptKey) {
+        ['writeGameQuit', 'booksGameQuit', 'cajonGameQuit', 'synthGameQuit'].forEach((k) => {
+          if (k !== exceptKey && typeof this[k] === 'function') {
+            this[k](true);
+          }
+        });
+      }
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (activeGames.writeGameQuit) activeGames.writeGameQuit();
+        if (activeGames.booksGameQuit) activeGames.booksGameQuit();
+        if (activeGames.cajonGameQuit) activeGames.cajonGameQuit();
+        if (activeGames.synthGameQuit) activeGames.synthGameQuit();
+      }
+    });
+
+    /* =========================================================================
+       4. MINI-GAME #1: "HELP ALINA WRITE!" (ZEROWRITER INK)
+       ========================================================================= */
+    (function initWriteGame() {
+      const canvas = document.getElementById('writeGameCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 240, H = 135, GROUND_Y = 104, ALINA_X = 68, GOAL_PAGES = 5;
+
+      const pagesHud = document.getElementById('writePagesHud');
+      const quitHudBtn = document.getElementById('writeQuitHudBtn');
+      const startOverlay = document.getElementById('writeStartOverlay');
+      const victoryOverlay = document.getElementById('writeVictoryOverlay');
+      const startBtn = document.getElementById('writeStartBtn');
+      const playAgainBtn = document.getElementById('writePlayAgainBtn');
+      const victoryQuitBtn = document.getElementById('writeVictoryQuitBtn');
+
+      let state = 'START'; // 'START' | 'WALKING' | 'WRITING' | 'VICTORY'
+      let pages = 0;
+      let worldScroll = 0;
+      let animTime = 0;
+      let inspiration = null;
+      let nextSpawnTimer = 1.4;
+      let writeTimer = 0;
+      const WRITE_DURATION = 2.1;
+      let typeSoundCooldown = 0;
+      let victoryTimeout = null;
+
+      let particles = [];
+      let floatingTexts = [];
+      let confetti = [];
+      const clouds = [
+        { x: 20, y: 18, w: 28, speed: 4 },
+        { x: 110, y: 26, w: 34, speed: 3 },
+        { x: 185, y: 14, w: 24, speed: 5 }
+      ];
+
+      function updateHud() {
+        pagesHud.textContent = `PAGES: ${pages} / ${GOAL_PAGES}`;
+      }
+
+      function quitToStart(silent = false) {
+        if (state === 'START') return;
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        state = 'START';
+        pages = 0;
+        inspiration = null;
+        particles = [];
+        floatingTexts = [];
+        confetti = [];
+        updateHud();
+        quitHudBtn.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        if (!silent) SoundFX.quit();
+      }
+
+      activeGames.writeGameQuit = quitToStart;
+
+      function startGame() {
+        activeGames.stopOthers('writeGameQuit');
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        pages = 0;
+        worldScroll = 0;
+        inspiration = null;
+        nextSpawnTimer = 1.2;
+        writeTimer = 0;
+        particles = [];
+        floatingTexts = [];
+        confetti = [];
+        state = 'WALKING';
+        updateHud();
+        startOverlay.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        quitHudBtn.classList.remove('hidden');
+        SoundFX.blip();
+      }
+
+      startBtn.addEventListener('click', startGame);
+      playAgainBtn.addEventListener('click', startGame);
+      quitHudBtn.addEventListener('click', quitToStart);
+      victoryQuitBtn.addEventListener('click', quitToStart);
+
+      function spawnFloatingText(text, x, y, color = '#ffd166') {
+        floatingTexts.push({ text, x, y, color, life: 1.3 });
+      }
+
+      function spawnSparkles(x, y, count, colors) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 12 + Math.random() * 28;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s - 12,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: Math.random() > 0.5 ? 2 : 1,
+            life: 0.5 + Math.random() * 0.45
+          });
+        }
+      }
+
+      function spawnConfetti() {
+        const colors = ['#ff7eb6', '#7ee8fa', '#ffd166', '#6ee7b7', '#ffffff'];
+        for (let i = 0; i < 40; i++) {
+          confetti.push({
+            x: Math.random() * W,
+            y: -10 - Math.random() * 60,
+            vx: (Math.random() - 0.5) * 20,
+            vy: 18 + Math.random() * 28,
+            color: colors[i % colors.length],
+            w: 2 + Math.floor(Math.random() * 2),
+            h: 2
+          });
+        }
+      }
+
+      function handlePointer(e) {
+        if (state !== 'WALKING' || !inspiration) return;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const vx = ((clientX - rect.left) / rect.width) * W;
+        const vy = ((clientY - rect.top) / rect.height) * H;
+
+        if (Math.hypot(vx - inspiration.x, vy - inspiration.y) <= 28) {
+          SoundFX.catchInspiration();
+          spawnSparkles(inspiration.x, inspiration.y, 14, ['#ffd166', '#ffffff', '#7ee8fa']);
+          spawnFloatingText('+MUSE!', inspiration.x, inspiration.y - 10, '#ffd166');
+          inspiration = null;
+          state = 'WRITING';
+          writeTimer = 0;
+          typeSoundCooldown = 0.08;
+        }
+      }
+
+      canvas.addEventListener('mousedown', handlePointer);
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        handlePointer(e);
+      }, { passive: false });
+
+      function update(dt) {
+        animTime += dt;
+        clouds.forEach((c) => {
+          c.x -= c.speed * dt;
+          if (c.x + c.w < -10) c.x = W + 10;
+        });
+
+        if (state === 'WALKING') {
+          worldScroll += 34 * dt;
+          if (!inspiration) {
+            nextSpawnTimer -= dt;
+            if (nextSpawnTimer <= 0) {
+              inspiration = {
+                x: ALINA_X + 28 + Math.random() * 78,
+                y: 42 + Math.random() * 24,
+                life: 3.6
+              };
+              SoundFX.inspirationPop();
+            }
+          } else {
+            inspiration.life -= dt;
+            if (inspiration.life <= 0) {
+              spawnFloatingText('Muse drifted...', inspiration.x, inspiration.y, '#b8add2');
+              inspiration = null;
+              nextSpawnTimer = 1.5 + Math.random() * 1.3;
+            }
+          }
+        } else if (state === 'WRITING') {
+          writeTimer += dt;
+          typeSoundCooldown -= dt;
+          if (typeSoundCooldown <= 0) {
+            SoundFX.typeTap();
+            typeSoundCooldown = 0.11 + Math.random() * 0.07;
+            particles.push({
+              x: ALINA_X + 8 + (Math.random() * 6 - 3),
+              y: GROUND_Y - 12,
+              vx: (Math.random() - 0.5) * 10,
+              vy: -16 - Math.random() * 10,
+              color: Math.random() > 0.4 ? '#7ee8fa' : '#ffd166',
+              size: 2,
+              life: 0.7
+            });
+          }
+
+          if (writeTimer >= WRITE_DURATION) {
+            pages += 1;
+            updateHud();
+            SoundFX.pageDone();
+            spawnSparkles(ALINA_X + 4, GROUND_Y - 22, 12, ['#6ee7b7', '#ffffff', '#ffd166']);
+            spawnFloatingText('+1 PAGE!', ALINA_X + 4, GROUND_Y - 28, '#6ee7b7');
+
+            if (pages >= GOAL_PAGES) {
+              state = 'VICTORY';
+              SoundFX.victory();
+              spawnConfetti();
+              victoryTimeout = setTimeout(() => {
+                victoryOverlay.classList.remove('hidden');
+              }, 850);
+            } else {
+              state = 'WALKING';
+              nextSpawnTimer = 1.7 + Math.random() * 1.4;
+            }
+          }
+        } else if (state === 'VICTORY') {
+          confetti.forEach((c) => {
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            if (c.y > H + 5) { c.y = -6; c.x = Math.random() * W; }
+          });
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 14 * dt; ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Stepped dusk sky
+        drawPx(ctx, 0, 0, W, 28, '#3b2c5e');
+        drawPx(ctx, 0, 28, W, 24, '#5e3d78');
+        drawPx(ctx, 0, 52, W, 22, '#965684');
+        drawPx(ctx, 0, 74, W, 30, '#d98a8c');
+
+        // Moon/Sun
+        drawPx(ctx, 192, 18, 16, 16, '#ffe5a3');
+        drawPx(ctx, 194, 20, 12, 12, '#fff7d6');
+
+        // Clouds
+        clouds.forEach((c) => {
+          drawPx(ctx, c.x, c.y, c.w, 6, '#f7d6e0');
+          drawPx(ctx, c.x + 4, c.y - 3, c.w - 8, 4, '#fff0f5');
+        });
+
+        // Distant hills
+        const hillScroll = (worldScroll * 0.25) % 120;
+        for (let i = -1; i < 4; i++) {
+          const hx = i * 120 - hillScroll;
+          drawPx(ctx, hx, 82, 70, 24, '#453059');
+          drawPx(ctx, hx + 12, 76, 46, 6, '#453059');
+          drawPx(ctx, hx + 55, 86, 65, 20, '#362447');
+        }
+
+        // Cottages & pine trees
+        const midScroll = (worldScroll * 0.55) % 160;
+        for (let i = -1; i < 3; i++) {
+          const mx = i * 160 - midScroll;
+          drawPx(ctx, mx + 18, 80, 26, 20, '#5c3c58');
+          drawPx(ctx, mx + 15, 76, 32, 5, '#8c3b52');
+          drawPx(ctx, mx + 20, 72, 22, 4, '#8c3b52');
+          drawPx(ctx, mx + 22, 85, 5, 5, '#ffd166');
+          drawPx(ctx, mx + 34, 85, 5, 5, '#ffd166');
+
+          [72, 92, 134].forEach((tx) => {
+            const x = mx + tx;
+            drawPx(ctx, x + 4, 92, 4, 10, '#4a2e2b');
+            drawPx(ctx, x, 84, 12, 9, '#2b5954');
+            drawPx(ctx, x + 2, 77, 8, 8, '#367069');
+            drawPx(ctx, x + 4, 72, 4, 5, '#468a81');
+          });
+        }
+
+        // Ground & cobblestones
+        drawPx(ctx, 0, GROUND_Y - 4, W, 5, '#3b7a57');
+        drawPx(ctx, 0, GROUND_Y + 1, W, 30, '#5a506b');
+        drawPx(ctx, 0, GROUND_Y + 1, W, 2, '#7c7091');
+
+        const fgScroll = worldScroll % 80;
+        for (let i = -1; i < 5; i++) {
+          const fx = i * 80 - fgScroll;
+          drawPx(ctx, fx + 6, GROUND_Y + 6, 12, 4, '#473e57');
+          drawPx(ctx, fx + 28, GROUND_Y + 12, 14, 4, '#473e57');
+          drawPx(ctx, fx + 52, GROUND_Y + 7, 10, 4, '#473e57');
+          drawPx(ctx, fx + 40, GROUND_Y - 30, 2, 30, '#231b30');
+          drawPx(ctx, fx + 38, GROUND_Y - 32, 6, 3, '#231b30');
+          drawPx(ctx, fx + 39, GROUND_Y - 29, 4, 4, '#ffd166');
+        }
+
+        // Draw Alina
+        const spriteMode =
+          state === 'WRITING' ? 'SITTING_WRITING' :
+          state === 'VICTORY' ? 'CELEBRATE_PAGES' :
+          state === 'WALKING' ? 'WALKING' : 'IDLE';
+        drawAlinaSprite(ctx, ALINA_X, GROUND_Y, spriteMode, animTime);
+
+        // Writing progress bar
+        if (state === 'WRITING') {
+          const progress = Math.min(1, writeTimer / WRITE_DURATION);
+          const barW = 36, bx = ALINA_X - 14, by = GROUND_Y - 36;
+          drawPx(ctx, bx - 1, by - 1, barW + 2, 7, '#0e0b16');
+          drawPx(ctx, bx, by, barW, 5, '#262038');
+          drawPx(ctx, bx, by, Math.floor(barW * progress), 5, '#6ee7b7');
+          ctx.fillStyle = '#f4e4bc';
+          ctx.font = '6px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('WRITING...', ALINA_X + 4, by - 4);
+        }
+
+        // Muse / Inspiration Bubble
+        if (inspiration) {
+          const { x, y, life } = inspiration;
+          const iy = y + Math.sin(animTime * 6) * 2.5;
+          const pulse = Math.floor(animTime * 6) % 2;
+          const ringR = 13 + pulse * 2;
+          ctx.strokeStyle = life < 1.0 && pulse === 0 ? '#ff7eb6' : '#ffd166';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.round(x - ringR), Math.round(iy - ringR), ringR * 2, ringR * 2);
+
+          drawPx(ctx, x - 10, iy - 10, 20, 18, '#fffdf5');
+          drawPx(ctx, x - 11, iy - 8, 22, 14, '#fffdf5');
+          drawPx(ctx, x - 3, iy + 8, 4, 3, '#fffdf5');
+          drawPx(ctx, x - 3, iy - 6, 6, 6, '#ffd166');
+          drawPx(ctx, x - 4, iy - 4, 8, 3, '#ffd166');
+          drawPx(ctx, x - 2, iy - 5, 4, 3, '#fff8c9');
+          drawPx(ctx, x - 2, iy, 4, 3, '#8c83a3');
+
+          ctx.font = '6px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0e0b16';
+          ctx.fillText('CLICK!', Math.round(x) + 1, Math.round(iy - 14) + 1);
+          ctx.fillStyle = '#ffd166';
+          ctx.fillText('CLICK!', Math.round(x), Math.round(iy - 14));
+        }
+
+        // Particles, Confetti & Floating Texts
+        particles.forEach((p) => drawPx(ctx, p.x, p.y, p.size, p.size, p.color));
+        if (state === 'VICTORY') {
+          confetti.forEach((c) => drawPx(ctx, c.x, c.y, c.w, c.h, c.color));
+        }
+        floatingTexts.forEach((ft) => {
+          ctx.font = '6px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0e0b16';
+          ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+        });
+      }
+
+      let lastTime = 0;
+      function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      window.addEventListener('load', () => requestAnimationFrame(loop));
+    })();
+
+    /* =========================================================================
+       5. MINI-GAME #2: "POCKET LIBRARY!" (XTEINK X4 PRO)
+       - Alina stands on the left holding her tiny Space Black Xteink X4 Pro
+         next to her travel suitcase.
+       - Heavy colorful pixel books fall from the top.
+       - Click/tap each falling book to zap it with a pixel beam straight into
+         Alina's pocket e-reader (+1 BOOK, 0g added!).
+       - Pack 10 books to win!
+       ========================================================================= */
+    (function initPocketLibraryGame() {
+      const canvas = document.getElementById('booksGameCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 240, H = 135, GROUND_Y = 114;
+      const ALINA_X = 36;
+      const EREADER_X = ALINA_X + 15;
+      const EREADER_Y = GROUND_Y - 14;
+      const GOAL_BOOKS = 10;
+
+      const booksHud = document.getElementById('booksHud');
+      const quitHudBtn = document.getElementById('booksQuitHudBtn');
+      const startOverlay = document.getElementById('booksStartOverlay');
+      const victoryOverlay = document.getElementById('booksVictoryOverlay');
+      const startBtn = document.getElementById('booksStartBtn');
+      const playAgainBtn = document.getElementById('booksPlayAgainBtn');
+      const victoryQuitBtn = document.getElementById('booksVictoryQuitBtn');
+
+      let state = 'START'; // 'START' | 'PLAYING' | 'VICTORY'
+      let packedBooks = 0;
+      let animTime = 0;
+      let spawnTimer = 0.5;
+      let suitcaseShake = 0;
+      let victoryTimeout = null;
+
+      let fallingBooks = [];
+      let beams = [];
+      let particles = [];
+      let floatingTexts = [];
+      let confetti = [];
+
+      const bookPalette = [
+        { cover: '#ff7eb6', spine: '#c94b84' },
+        { cover: '#6ee7b7', spine: '#2f9e73' },
+        { cover: '#ffd166', spine: '#c99324' },
+        { cover: '#a78bfa', spine: '#6d4bc9' },
+        { cover: '#ff9f43', spine: '#c96f18' }
+      ];
+
+      function updateHud() {
+        booksHud.textContent = `BOOKS: ${packedBooks} / ${GOAL_BOOKS}`;
+      }
+
+      function quitToStart(silent = false) {
+        if (state === 'START') return;
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        state = 'START';
+        packedBooks = 0;
+        fallingBooks = [];
+        beams = [];
+        particles = [];
+        floatingTexts = [];
+        confetti = [];
+        suitcaseShake = 0;
+        updateHud();
+        quitHudBtn.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        if (!silent) SoundFX.quit();
+      }
+
+      activeGames.booksGameQuit = quitToStart;
+
+      function startGame() {
+        activeGames.stopOthers('booksGameQuit');
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        packedBooks = 0;
+        fallingBooks = [];
+        beams = [];
+        particles = [];
+        floatingTexts = [];
+        confetti = [];
+        spawnTimer = 0.35;
+        suitcaseShake = 0;
+        state = 'PLAYING';
+        updateHud();
+        startOverlay.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        quitHudBtn.classList.remove('hidden');
+        SoundFX.blip();
+      }
+
+      startBtn.addEventListener('click', startGame);
+      playAgainBtn.addEventListener('click', startGame);
+      quitHudBtn.addEventListener('click', quitToStart);
+      victoryQuitBtn.addEventListener('click', quitToStart);
+
+      function spawnBook() {
+        const pal = bookPalette[Math.floor(Math.random() * bookPalette.length)];
+        fallingBooks.push({
+          x: 82 + Math.random() * 136,
+          y: -14,
+          w: 16,
+          h: 12,
+          vy: 24 + Math.random() * 16,
+          cover: pal.cover,
+          spine: pal.spine
+        });
+      }
+
+      function spawnSparkles(x, y, count, colors) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 14 + Math.random() * 28;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s - 8,
+            color: colors[i % colors.length],
+            size: Math.random() > 0.5 ? 2 : 1,
+            life: 0.45 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function handlePointer(e) {
+        if (state !== 'PLAYING') return;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const vx = ((clientX - rect.left) / rect.width) * W;
+        const vy = ((clientY - rect.top) / rect.height) * H;
+
+        for (let i = fallingBooks.length - 1; i >= 0; i--) {
+          const b = fallingBooks[i];
+          const cx = b.x + b.w / 2;
+          const cy = b.y + b.h / 2;
+          if (Math.hypot(vx - cx, vy - cy) <= 22) {
+            fallingBooks.splice(i, 1);
+            packedBooks += 1;
+            updateHud();
+            SoundFX.zapBook();
+
+            beams.push({ x1: EREADER_X, y1: EREADER_Y, x2: cx, y2: cy, life: 0.22 });
+            spawnSparkles(cx, cy, 12, ['#7ee8fa', '#ffffff', b.cover]);
+            spawnSparkles(EREADER_X, EREADER_Y, 6, ['#7ee8fa', '#6ee7b7']);
+            floatingTexts.push({
+              text: '+1 BOOK (0g!)',
+              x: Math.min(Math.max(cx, 44), W - 44),
+              y: cy - 6,
+              color: '#6ee7b7',
+              life: 1.05
+            });
+
+            if (packedBooks >= GOAL_BOOKS) {
+              state = 'VICTORY';
+              fallingBooks = [];
+              SoundFX.victory();
+              const colors = ['#ff7eb6', '#7ee8fa', '#ffd166', '#6ee7b7', '#ffffff'];
+              for (let c = 0; c < 40; c++) {
+                confetti.push({
+                  x: Math.random() * W,
+                  y: -10 - Math.random() * 50,
+                  vx: (Math.random() - 0.5) * 20,
+                  vy: 18 + Math.random() * 26,
+                  color: colors[c % colors.length],
+                  w: 2,
+                  h: 2
+                });
+              }
+              victoryTimeout = setTimeout(() => {
+                victoryOverlay.classList.remove('hidden');
+              }, 850);
+            }
+            break;
+          }
+        }
+      }
+
+      canvas.addEventListener('mousedown', handlePointer);
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        handlePointer(e);
+      }, { passive: false });
+
+      function update(dt) {
+        animTime += dt;
+        if (suitcaseShake > 0) suitcaseShake = Math.max(0, suitcaseShake - dt);
+
+        if (state === 'PLAYING') {
+          spawnTimer -= dt;
+          if (spawnTimer <= 0 && fallingBooks.length < 4) {
+            spawnBook();
+            spawnTimer = 0.85 + Math.random() * 0.55;
+          }
+
+          for (let i = fallingBooks.length - 1; i >= 0; i--) {
+            const b = fallingBooks[i];
+            b.y += b.vy * dt;
+            if (b.y + b.h >= GROUND_Y) {
+              fallingBooks.splice(i, 1);
+              suitcaseShake = 0.25;
+              SoundFX.thud();
+              spawnSparkles(b.x + b.w / 2, GROUND_Y - 2, 6, ['#b8add2', '#f4e4bc']);
+              floatingTexts.push({
+                text: 'TOO HEAVY!',
+                x: Math.min(Math.max(b.x + 8, 42), W - 42),
+                y: GROUND_Y - 12,
+                color: '#ff7eb6',
+                life: 0.85
+              });
+            }
+          }
+        } else if (state === 'VICTORY') {
+          confetti.forEach((c) => {
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            if (c.y > H + 5) { c.y = -6; c.x = Math.random() * W; }
+          });
+        }
+
+        for (let i = beams.length - 1; i >= 0; i--) {
+          beams[i].life -= dt;
+          if (beams[i].life <= 0) beams.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 14 * dt; ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Cozy bedroom / travel-packing backdrop
+        drawPx(ctx, 0, 0, W, GROUND_Y, '#221b38');
+        // Window with night stars
+        drawPx(ctx, 168, 16, 46, 34, '#141024');
+        ctx.strokeStyle = '#5c4e82';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(168, 16, 46, 34);
+        drawPx(ctx, 190, 16, 2, 34, '#5c4e82');
+        drawPx(ctx, 168, 32, 46, 2, '#5c4e82');
+        drawPx(ctx, 178, 22, 2, 2, '#ffd166');
+        drawPx(ctx, 202, 25, 2, 2, '#7ee8fa');
+
+        // Wooden floor
+        drawPx(ctx, 0, GROUND_Y, W, H - GROUND_Y, '#4d3a4b');
+        drawPx(ctx, 0, GROUND_Y, W, 2, '#70556d');
+
+        // Travel Suitcase next to Alina
+        const sx = 6 + (suitcaseShake > 0 ? Math.sin(animTime * 60) * 2 : 0);
+        const sy = GROUND_Y - 18;
+        drawPx(ctx, sx + 5, sy - 4, 8, 4, '#2a223b'); // handle
+        drawPx(ctx, sx, sy, 18, 18, '#b85d43');        // suitcase body
+        drawPx(ctx, sx + 2, sy + 2, 14, 14, '#d17256');
+        drawPx(ctx, sx + 4, sy, 2, 18, '#ffd166');     // strap 1
+        drawPx(ctx, sx + 12, sy, 2, 18, '#ffd166');    // strap 2
+
+        // Alina holding her tiny Space Black Xteink X4 Pro
+        const mode = state === 'VICTORY' ? 'CELEBRATE_EREADER' : 'HOLDING_EREADER';
+        drawAlinaSprite(ctx, ALINA_X, GROUND_Y, mode, animTime);
+
+        // Falling Pixel Books
+        fallingBooks.forEach((b) => {
+          drawPx(ctx, b.x, b.y, b.w, b.h, b.cover);
+          drawPx(ctx, b.x, b.y, 4, b.h, b.spine);
+          drawPx(ctx, b.x + 2, b.y + b.h - 3, b.w - 3, 2, '#f4e4bc'); // pages edge
+          drawPx(ctx, b.x + 6, b.y + 3, 7, 2, '#fffdf5');             // title label
+        });
+
+        // Magnetic Zap Beams
+        beams.forEach((bm) => {
+          ctx.strokeStyle = '#7ee8fa';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(bm.x1, bm.y1);
+          ctx.lineTo(bm.x2, bm.y2);
+          ctx.stroke();
+        });
+
+        // Particles, Confetti & Floating Texts
+        particles.forEach((p) => drawPx(ctx, p.x, p.y, p.size, p.size, p.color));
+        if (state === 'VICTORY') {
+          confetti.forEach((c) => drawPx(ctx, c.x, c.y, c.w, c.h, c.color));
+        }
+        floatingTexts.forEach((ft) => {
+          ctx.font = '6px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0e0b16';
+          ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+        });
+      }
+
+      let lastTime = 0;
+      function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      window.addEventListener('load', () => requestAnimationFrame(loop));
+    })();
+
+    /* =========================================================================
+       6. MINI-GAME #3: "CAJÓN JAM!" (WE WILL ROCK YOU RHYTHM EDITION)
+       - Iconic BOOM - BOOM - CLAP (rest) pattern at ~84 BPM (1.428s per cycle).
+       - 8 full measures = 24 notes total.
+       - Generous ±160ms hit window, shockwaves, pulsing stage lights,
+         and "BOOM!" / "CLAP!" popups above Alina.
+       ========================================================================= */
+    (function initCajonJamGame() {
+      const canvas = document.getElementById('cajonGameCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 240, H = 135, GROUND_Y = 112;
+      const ALINA_X = 48;
+      const TOTAL_NOTES = 24; // 8 measures of BOOM-BOOM-CLAP
+      const CYCLE_SEC = 1.428; // ~84 BPM (2 beats per cycle)
+      const TRAVEL_TIME = 1.35; // seconds for note to fall from top to hit zone
+
+      const LANE_BASS_X = 148;
+      const LANE_SLAP_X = 194;
+      const SPAWN_Y = 16;
+      const HIT_ZONE_Y = 104;
+      const HIT_WINDOW_SEC = 0.165; // generous ±165ms window
+
+      const beatsHud = document.getElementById('cajonBeatsHud');
+      const streakHud = document.getElementById('cajonStreakHud');
+      const quitHudBtn = document.getElementById('cajonQuitHudBtn');
+      const startOverlay = document.getElementById('cajonStartOverlay');
+      const victoryOverlay = document.getElementById('cajonVictoryOverlay');
+      const victoryText = document.getElementById('cajonVictoryText');
+      const startBtn = document.getElementById('cajonStartBtn');
+      const playAgainBtn = document.getElementById('cajonPlayAgainBtn');
+      const victoryQuitBtn = document.getElementById('cajonVictoryQuitBtn');
+      const bassPadBtn = document.getElementById('bassPadBtn');
+      const slapPadBtn = document.getElementById('slapPadBtn');
+
+      let state = 'START'; // 'START' | 'PLAYING' | 'VICTORY'
+      let songTime = 0;
+      let songEndTime = 0;
+      let beatsHit = 0;
+      let streak = 0;
+      let animTime = 0;
+      let drumPose = 'DRUMMING_IDLE';
+      let drumPoseTimer = 0;
+      let bassFlash = 0;
+      let slapFlash = 0;
+      let stagePulse = 0;
+      let victoryTimeout = null;
+
+      let chart = [];       // { lane, hitTime, judged }
+      let shockwaves = [];  // { x, y, r, color, life }
+      let musicNotes = [];
+      let floatingTexts = [];
+      let confetti = [];
+
+      function buildWeWillRockYouChart() {
+        const list = [];
+        const leadIn = 1.5; // 1.5s lead-in before first BOOM
+        for (let m = 0; m < 8; m++) {
+          const base = leadIn + m * CYCLE_SEC;
+          list.push({ lane: 'BASS', hitTime: base + 0.000, judged: false });
+          list.push({ lane: 'BASS', hitTime: base + 0.357, judged: false });
+          list.push({ lane: 'SLAP', hitTime: base + 0.714, judged: false });
+          // t = base + 1.071 is the unmistakable rest!
+        }
+        songEndTime = leadIn + 8 * CYCLE_SEC + 0.5;
+        return list;
+      }
+
+      function updateHud() {
+        beatsHud.textContent = `BEATS: ${beatsHit} / ${TOTAL_NOTES}`;
+        streakHud.textContent = `STREAK: ${streak}`;
+      }
+
+      function quitToStart(silent = false) {
+        if (state === 'START') return;
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        state = 'START';
+        songTime = 0;
+        beatsHit = 0;
+        streak = 0;
+        chart = [];
+        shockwaves = [];
+        musicNotes = [];
+        floatingTexts = [];
+        confetti = [];
+        drumPose = 'DRUMMING_IDLE';
+        updateHud();
+        quitHudBtn.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        if (!silent) SoundFX.quit();
+      }
+
+      activeGames.cajonGameQuit = quitToStart;
+
+      function startGame() {
+        activeGames.stopOthers('cajonGameQuit');
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        songTime = 0;
+        beatsHit = 0;
+        streak = 0;
+        chart = buildWeWillRockYouChart();
+        shockwaves = [];
+        musicNotes = [];
+        floatingTexts = [];
+        confetti = [];
+        drumPose = 'DRUMMING_IDLE';
+        state = 'PLAYING';
+        updateHud();
+        startOverlay.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        quitHudBtn.classList.remove('hidden');
+        SoundFX.blip();
+      }
+
+      startBtn.addEventListener('click', startGame);
+      playAgainBtn.addEventListener('click', startGame);
+      quitHudBtn.addEventListener('click', quitToStart);
+      victoryQuitBtn.addEventListener('click', quitToStart);
+
+      function spawnFloatingText(text, x, y, color) {
+        floatingTexts.push({ text, x, y, color, life: 0.85 });
+      }
+
+      function spawnMusicNote(color) {
+        musicNotes.push({
+          x: ALINA_X + 14 + (Math.random() * 8 - 4),
+          y: GROUND_Y - 18,
+          vx: 8 + Math.random() * 14,
+          vy: -20 - Math.random() * 12,
+          color,
+          life: 0.95
+        });
+      }
+
+      function finishSong() {
+        state = 'VICTORY';
+        SoundFX.victory();
+        victoryText.textContent = `You landed ${beatsHit} / ${TOTAL_NOTES} beats on Alina's travel cajón!`;
+        const colors = ['#ff7eb6', '#7ee8fa', '#ffd166', '#6ee7b7', '#ff9f43'];
+        for (let c = 0; c < 44; c++) {
+          confetti.push({
+            x: Math.random() * W,
+            y: -10 - Math.random() * 50,
+            vx: (Math.random() - 0.5) * 20,
+            vy: 18 + Math.random() * 26,
+            color: colors[c % colors.length],
+            w: 2,
+            h: 2
+          });
+        }
+        victoryTimeout = setTimeout(() => {
+          victoryOverlay.classList.remove('hidden');
+        }, 700);
+      }
+
+      function triggerLane(lane) {
+        if (state !== 'PLAYING') return;
+
+        if (lane === 'BASS') {
+          SoundFX.cajonBass();
+          drumPose = 'DRUMMING_BASS';
+          bassFlash = 0.16;
+        } else {
+          SoundFX.cajonSlap();
+          drumPose = 'DRUMMING_SLAP';
+          slapFlash = 0.16;
+        }
+        drumPoseTimer = 0.16;
+        stagePulse = 0.18;
+
+        const color = lane === 'BASS' ? '#ff9f43' : '#7ee8fa';
+        shockwaves.push({ x: ALINA_X + 9, y: GROUND_Y - 9, r: 4, color, life: 0.28 });
+
+        // Find closest unjudged note in this lane within HIT_WINDOW_SEC
+        let bestNote = null;
+        let bestDiff = 999;
+        for (let i = 0; i < chart.length; i++) {
+          const n = chart[i];
+          if (n.judged || n.lane !== lane) continue;
+          const diff = Math.abs(n.hitTime - songTime);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestNote = n;
+          }
+        }
+
+        const laneX = lane === 'BASS' ? LANE_BASS_X : LANE_SLAP_X;
+
+        if (bestNote && bestDiff <= HIT_WINDOW_SEC) {
+          bestNote.judged = true;
+          beatsHit += 1;
+          streak += 1;
+          updateHud();
+
+          const isPerfect = bestDiff <= 0.08;
+          spawnFloatingText(isPerfect ? 'PERFECT!' : 'GOOD!', laneX, HIT_ZONE_Y - 12, isPerfect ? '#6ee7b7' : '#ffd166');
+          spawnFloatingText(lane === 'BASS' ? 'BOOM!' : 'CRACK!', ALINA_X + 6, GROUND_Y - 34, color);
+          spawnMusicNote(color);
+        } else {
+          streak = 0;
+          updateHud();
+          spawnFloatingText('MISS', laneX, HIT_ZONE_Y - 10, '#ff6b6b');
+        }
+      }
+
+      function bindPad(btn, lane) {
+        const press = (e) => {
+          e.preventDefault();
+          btn.classList.add('pressed');
+          triggerLane(lane);
+          setTimeout(() => btn.classList.remove('pressed'), 100);
+        };
+        btn.addEventListener('mousedown', press);
+        btn.addEventListener('touchstart', press, { passive: false });
+      }
+      bindPad(bassPadBtn, 'BASS');
+      bindPad(slapPadBtn, 'SLAP');
+
+      function handleCanvasPointer(e) {
+        if (state !== 'PLAYING') return;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const vx = ((clientX - rect.left) / rect.width) * W;
+        if (vx < 171) triggerLane('BASS');
+        else triggerLane('SLAP');
+      }
+      canvas.addEventListener('mousedown', handleCanvasPointer);
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        handleCanvasPointer(e);
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (state !== 'PLAYING') return;
+        if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          bassPadBtn.classList.add('pressed');
+          triggerLane('BASS');
+          setTimeout(() => bassPadBtn.classList.remove('pressed'), 100);
+        } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          slapPadBtn.classList.add('pressed');
+          triggerLane('SLAP');
+          setTimeout(() => slapPadBtn.classList.remove('pressed'), 100);
+        }
+      });
+
+      function update(dt) {
+        animTime += dt;
+        if (bassFlash > 0) bassFlash = Math.max(0, bassFlash - dt);
+        if (slapFlash > 0) slapFlash = Math.max(0, slapFlash - dt);
+        if (stagePulse > 0) stagePulse = Math.max(0, stagePulse - dt);
+
+        if (drumPoseTimer > 0) {
+          drumPoseTimer -= dt;
+          if (drumPoseTimer <= 0) drumPose = 'DRUMMING_IDLE';
+        }
+
+        if (state === 'PLAYING') {
+          songTime += dt;
+
+          // Mark missed notes that passed the hit window
+          for (let i = 0; i < chart.length; i++) {
+            const n = chart[i];
+            if (!n.judged && songTime - n.hitTime > HIT_WINDOW_SEC) {
+              n.judged = true;
+              streak = 0;
+              updateHud();
+              const laneX = n.lane === 'BASS' ? LANE_BASS_X : LANE_SLAP_X;
+              spawnFloatingText('MISS', laneX, HIT_ZONE_Y + 12, '#ff6b6b');
+            }
+          }
+
+          if (songTime >= songEndTime) {
+            finishSong();
+          }
+        } else if (state === 'VICTORY') {
+          confetti.forEach((c) => {
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            if (c.y > H + 5) { c.y = -6; c.x = Math.random() * W; }
+          });
+        }
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += 48 * dt;
+          sw.life -= dt;
+          if (sw.life <= 0) shockwaves.splice(i, 1);
+        }
+
+        for (let i = musicNotes.length - 1; i >= 0; i--) {
+          const m = musicNotes[i];
+          m.x += m.vx * dt; m.y += m.vy * dt; m.life -= dt;
+          if (m.life <= 0) musicNotes.splice(i, 1);
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 14 * dt; ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Cozy evening street-corner stage background
+        drawPx(ctx, 0, 0, W, GROUND_Y, stagePulse > 0 ? '#241d3d' : '#1c1730');
+        drawPx(ctx, 0, 20, 112, GROUND_Y - 20, '#2c2242');
+        drawPx(ctx, 14, 34, 18, 22, '#ffd166');
+        drawPx(ctx, 16, 36, 14, 18, '#ffea9e');
+        drawPx(ctx, 64, 34, 18, 22, '#ffd166');
+        drawPx(ctx, 66, 36, 14, 18, '#ffea9e');
+
+        // Pulsing string lights above Alina
+        drawPx(ctx, 0, 16, 112, 1, '#594a7a');
+        [14, 34, 54, 74, 94].forEach((lx, idx) => {
+          const glow = stagePulse > 0 || Math.floor(animTime * 3 + idx) % 2 === 0;
+          drawPx(ctx, lx, 17, 3, 3, glow ? '#ffd166' : '#ff7eb6');
+        });
+
+        // Stage floor
+        drawPx(ctx, 0, GROUND_Y, W, H - GROUND_Y, '#3d3352');
+        drawPx(ctx, 0, GROUND_Y, W, 2, '#5e507a');
+
+        // Shockwave rings from cajón hits
+        shockwaves.forEach((sw) => {
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.round(sw.x - sw.r), Math.round(sw.y - sw.r), Math.round(sw.r * 2), Math.round(sw.r * 2));
+        });
+
+        // Alina drumming on her strapped travel cajón
+        drawAlinaSprite(ctx, ALINA_X, GROUND_Y, state === 'VICTORY' ? 'DRUMMING_SLAP' : drumPose, animTime);
+
+        // Rhythm Highway Panel
+        drawPx(ctx, 122, 6, 102, 122, '#130f21');
+        ctx.strokeStyle = '#594a7a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(122, 6, 102, 122);
+        drawPx(ctx, 172, 8, 2, 118, '#2b2342');
+
+        // Song progress bar
+        const barW = 92, bx = 127, by = 10;
+        const prog = songEndTime > 0 ? Math.min(1, songTime / songEndTime) : 0;
+        drawPx(ctx, bx, by, barW, 5, '#262038');
+        drawPx(ctx, bx, by, Math.floor(barW * prog), 5, '#6ee7b7');
+
+        // Target Hit Zones
+        const drawTarget = (x, color, flash, label) => {
+          const r = 12;
+          drawPx(ctx, x - r, HIT_ZONE_Y - 6, r * 2, 12, flash > 0 ? color : '#241d38');
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x - r, HIT_ZONE_Y - 6, r * 2, 12);
+          ctx.font = '5px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = flash > 0 ? '#0e0b16' : color;
+          ctx.fillText(label, x, HIT_ZONE_Y + 2);
+        };
+        drawTarget(LANE_BASS_X, '#ff9f43', bassFlash, 'BOOM');
+        drawTarget(LANE_SLAP_X, '#7ee8fa', slapFlash, 'CRACK');
+
+        // Falling "We Will Rock You" Beat Notes
+        chart.forEach((n) => {
+          if (n.judged) return;
+          const timeUntilHit = n.hitTime - songTime;
+          if (timeUntilHit > TRAVEL_TIME || timeUntilHit < -HIT_WINDOW_SEC) return;
+
+          const t = 1 - timeUntilHit / TRAVEL_TIME;
+          const y = SPAWN_Y + t * (HIT_ZONE_Y - SPAWN_Y);
+          const x = n.lane === 'BASS' ? LANE_BASS_X : LANE_SLAP_X;
+          const color = n.lane === 'BASS' ? '#ff9f43' : '#7ee8fa';
+          drawPx(ctx, x - 10, y - 4, 20, 8, color);
+          drawPx(ctx, x - 8, y - 2, 16, 4, '#ffffff');
+        });
+
+        // Bouncing Pixel Music Notes
+        musicNotes.forEach((m) => {
+          drawPx(ctx, m.x, m.y, 2, 5, m.color);
+          drawPx(ctx, m.x - 2, m.y + 3, 3, 2, m.color);
+          drawPx(ctx, m.x, m.y, 4, 1, m.color);
+        });
+
+        // Confetti & Floating Texts
+        if (state === 'VICTORY') {
+          confetti.forEach((c) => drawPx(ctx, c.x, c.y, c.w, c.h, c.color));
+        }
+        floatingTexts.forEach((ft) => {
+          ctx.font = '6px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0e0b16';
+          ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+        });
+      }
+
+      let lastTime = 0;
+      function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      window.addEventListener('load', () => requestAnimationFrame(loop));
+    })();
+
+    /* =========================================================================
+       7. MINI-GAME #4: "SPACE ODDITY SYNTH!" (PINK STYLOPHONE S1)
+       - Top half: Starry outer space scene with pixel Alina in a clear pixel
+         space helmet floating toward the "HIT SONG ★" nebula.
+       - Bottom half: Detailed clickable/tappable Pink Stylophone S1 with 10
+         metallic silver keys (C4..E5), speaker grille, and animated stylus.
+       - Guided 12-note cosmic riff + FREE PLAY mode after victory!
+       ========================================================================= */
+    (function initSpaceOdditySynthGame() {
+      const canvas = document.getElementById('synthGameCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 240, H = 135;
+
+      const NOTES = [
+        { name: 'C4', freq: 261.63, key1: '1', key2: 'a' },
+        { name: 'D4', freq: 293.66, key1: '2', key2: 's' },
+        { name: 'E4', freq: 329.63, key1: '3', key2: 'd' },
+        { name: 'F4', freq: 349.23, key1: '4', key2: 'f' },
+        { name: 'G4', freq: 392.00, key1: '5', key2: 'g' },
+        { name: 'A4', freq: 440.00, key1: '6', key2: 'h' },
+        { name: 'B4', freq: 493.88, key1: '7', key2: 'j' },
+        { name: 'C5', freq: 523.25, key1: '8', key2: 'k' },
+        { name: 'D5', freq: 587.33, key1: '9', key2: 'l' },
+        { name: 'E5', freq: 659.25, key1: '0', key2: ';' }
+      ];
+
+      // 12-note Space Oddity-inspired cosmic riff (indices into NOTES)
+      // E4 -> G4 -> E4 -> G4 -> F4 -> A4 -> C5 -> B4 -> A4 -> G4 -> E4 -> C5
+      const RIFF = [2, 4, 2, 4, 3, 5, 7, 6, 5, 4, 2, 7];
+
+      // Stylophone keyboard geometry (10 keys inside pink body)
+      const BODY_X = 12, BODY_Y = 74, BODY_W = 216, BODY_H = 56;
+      const KEYS_X = 58, KEYS_Y = 82, KEY_W = 16, KEY_H = 42;
+
+      const notesHud = document.getElementById('synthNotesHud');
+      const modeHud = document.getElementById('synthModeHud');
+      const quitHudBtn = document.getElementById('synthQuitHudBtn');
+      const startOverlay = document.getElementById('synthStartOverlay');
+      const victoryOverlay = document.getElementById('synthVictoryOverlay');
+      const startBtn = document.getElementById('synthStartBtn');
+      const playAgainBtn = document.getElementById('synthPlayAgainBtn');
+      const freePlayBtn = document.getElementById('synthFreePlayBtn');
+      const victoryQuitBtn = document.getElementById('synthVictoryQuitBtn');
+
+      let state = 'START'; // 'START' | 'PLAYING' | 'FREEPLAY' | 'VICTORY'
+      let step = 0;
+      let animTime = 0;
+      let alinaX = 28;
+      let targetAlinaX = 28;
+      let activeKey = -1;
+      let activeKeyTimer = 0;
+      let stylusX = KEYS_X + 2 * KEY_W + KEY_W / 2;
+      let stylusY = KEYS_Y - 4;
+      let victoryTimeout = null;
+
+      let sparks = [];
+      let floatingTexts = [];
+      let confetti = [];
+      const spaceStars = Array.from({ length: 34 }, (_, i) => ({
+        x: (i * 37) % W,
+        y: 4 + ((i * 23) % 64),
+        color: i % 3 === 0 ? '#ffd166' : i % 3 === 1 ? '#7ee8fa' : '#ffffff',
+        phase: i * 0.7
+      }));
+
+      function updateHud() {
+        modeHud.textContent = state === 'FREEPLAY' ? 'FREE PLAY' : 'RIFF MODE';
+        notesHud.textContent = state === 'FREEPLAY' ? 'JAMMING!' : `NOTES: ${step} / ${RIFF.length}`;
+      }
+
+      function quitToStart(silent = false) {
+        if (state === 'START') return;
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        state = 'START';
+        step = 0;
+        alinaX = 28;
+        targetAlinaX = 28;
+        activeKey = -1;
+        sparks = [];
+        floatingTexts = [];
+        confetti = [];
+        updateHud();
+        quitHudBtn.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        if (!silent) SoundFX.quit();
+      }
+
+      activeGames.synthGameQuit = quitToStart;
+
+      function startGame() {
+        activeGames.stopOthers('synthGameQuit');
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        step = 0;
+        alinaX = 28;
+        targetAlinaX = 28;
+        activeKey = -1;
+        sparks = [];
+        floatingTexts = [];
+        confetti = [];
+        state = 'PLAYING';
+        updateHud();
+        startOverlay.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        quitHudBtn.classList.remove('hidden');
+        SoundFX.blip();
+      }
+
+      function startFreePlay() {
+        if (victoryTimeout) clearTimeout(victoryTimeout);
+        state = 'FREEPLAY';
+        confetti = [];
+        updateHud();
+        victoryOverlay.classList.add('hidden');
+        quitHudBtn.classList.remove('hidden');
+        SoundFX.blip();
+      }
+
+      startBtn.addEventListener('click', startGame);
+      playAgainBtn.addEventListener('click', startGame);
+      freePlayBtn.addEventListener('click', startFreePlay);
+      quitHudBtn.addEventListener('click', quitToStart);
+      victoryQuitBtn.addEventListener('click', quitToStart);
+
+      function spawnSparks(x, y, color) {
+        for (let i = 0; i < 10; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 14 + Math.random() * 26;
+          sparks.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s - 10,
+            color: i % 2 === 0 ? color : '#ffffff',
+            size: Math.random() > 0.5 ? 2 : 1,
+            life: 0.4 + Math.random() * 0.3
+          });
+        }
+      }
+
+      function pressKey(idx) {
+        if (state !== 'PLAYING' && state !== 'FREEPLAY') return;
+        if (idx < 0 || idx >= NOTES.length) return;
+
+        const note = NOTES[idx];
+        activeKey = idx;
+        activeKeyTimer = 0.22;
+        stylusX = KEYS_X + idx * KEY_W + KEY_W / 2;
+        stylusY = KEYS_Y + 18;
+
+        SoundFX.stylophoneNote(note.freq, 0.3);
+        spawnSparks(stylusX, stylusY, '#ff7eb6');
+
+        if (state === 'FREEPLAY') {
+          floatingTexts.push({ text: note.name, x: stylusX, y: KEYS_Y - 4, color: '#7ee8fa', life: 0.7 });
+          return;
+        }
+
+        if (idx === RIFF[step]) {
+          step += 1;
+          targetAlinaX = 28 + (step / RIFF.length) * 158;
+          updateHud();
+          floatingTexts.push({ text: note.name + ' ★', x: stylusX, y: KEYS_Y - 4, color: '#6ee7b7', life: 0.8 });
+
+          if (step >= RIFF.length) {
+            state = 'VICTORY';
+            SoundFX.victory();
+            const colors = ['#ff7eb6', '#7ee8fa', '#ffd166', '#6ee7b7', '#ffffff'];
+            for (let c = 0; c < 40; c++) {
+              confetti.push({
+                x: Math.random() * W,
+                y: -10 - Math.random() * 40,
+                vx: (Math.random() - 0.5) * 20,
+                vy: 18 + Math.random() * 26,
+                color: colors[c % colors.length],
+                w: 2,
+                h: 2
+              });
+            }
+            victoryTimeout = setTimeout(() => {
+              victoryOverlay.classList.remove('hidden');
+            }, 850);
+          }
+        } else {
+          floatingTexts.push({ text: 'TRY ' + NOTES[RIFF[step]].name, x: stylusX, y: KEYS_Y - 4, color: '#ffd166', life: 0.7 });
+        }
+      }
+
+      function handlePointer(e) {
+        if (state !== 'PLAYING' && state !== 'FREEPLAY') return;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const vx = ((clientX - rect.left) / rect.width) * W;
+        const vy = ((clientY - rect.top) / rect.height) * H;
+
+        if (vy >= KEYS_Y - 4 && vy <= KEYS_Y + KEY_H + 4 && vx >= KEYS_X && vx < KEYS_X + NOTES.length * KEY_W) {
+          const idx = Math.floor((vx - KEYS_X) / KEY_W);
+          pressKey(idx);
+        }
+      }
+
+      canvas.addEventListener('mousedown', handlePointer);
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        handlePointer(e);
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (state !== 'PLAYING' && state !== 'FREEPLAY') return;
+        const k = e.key.toLowerCase();
+        const idx = NOTES.findIndex((n) => n.key1 === k || n.key2 === k);
+        if (idx !== -1) {
+          e.preventDefault();
+          pressKey(idx);
+        }
+      });
+
+      function update(dt) {
+        animTime += dt;
+        alinaX += (targetAlinaX - alinaX) * Math.min(1, dt * 5);
+
+        if (activeKeyTimer > 0) {
+          activeKeyTimer -= dt;
+          if (activeKeyTimer <= 0) activeKey = -1;
+        }
+
+        if (state === 'VICTORY') {
+          confetti.forEach((c) => {
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            if (c.y > H + 5) { c.y = -6; c.x = Math.random() * W; }
+          });
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+          if (s.life <= 0) sparks.splice(i, 1);
+        }
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 14 * dt; ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        // --- TOP HALF: OUTER SPACE SCENE ---
+        drawPx(ctx, 0, 0, W, 74, '#0f0c1d');
+        spaceStars.forEach((s) => {
+          const b = Math.sin(animTime * 3 + s.phase) > -0.2;
+          if (b) drawPx(ctx, s.x, s.y, 1, 1, s.color);
+        });
+
+        // Distant ringed planet
+        drawPx(ctx, 98, 16, 12, 12, '#7c5cd6');
+        drawPx(ctx, 100, 18, 6, 4, '#a78bfa');
+        drawPx(ctx, 92, 22, 24, 2, '#ffd166');
+
+        // Glowing "HIT SONG ★" Nebula on the right
+        const nebPulse = Math.floor(animTime * 4) % 2;
+        drawPx(ctx, 190, 14, 42, 34, 'rgba(255, 126, 182, 0.22)');
+        drawPx(ctx, 196, 18, 30, 26, 'rgba(126, 232, 250, 0.28)');
+        drawPx(ctx, 204, 24, 14, 14, nebPulse ? '#ffd166' : '#ff7eb6');
+        ctx.font = '5px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd166';
+        ctx.fillText('HIT SONG ★', 211, 56);
+
+        // Floating Pixel Alina in a Clear Pixel Space Helmet!
+        const floatY = 58 + Math.sin(animTime * 3.2) * 4;
+        drawAlinaSprite(ctx, alinaX, floatY, 'IDLE', animTime);
+        // Clear space helmet bubble around Alina's head
+        ctx.strokeStyle = '#7ee8fa';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(Math.round(alinaX - 7), Math.round(floatY - 31), 16, 14);
+        drawPx(ctx, alinaX - 5, floatY - 29, 3, 2, '#ffffff'); // helmet glass glint
+
+        // --- BOTTOM HALF: PINK STYLOPHONE S1 ---
+        // Pink Casing
+        drawPx(ctx, BODY_X, BODY_Y, BODY_W, BODY_H, '#ff7eb6');
+        drawPx(ctx, BODY_X + 2, BODY_Y + 2, BODY_W - 4, BODY_H - 4, '#ff99c7');
+        drawPx(ctx, BODY_X + 3, BODY_Y + 3, BODY_W - 6, 5, '#ffb8d8'); // top highlight
+        ctx.strokeStyle = '#0e0b16';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(BODY_X, BODY_Y, BODY_W, BODY_H);
+
+        // Left Speaker Grille & Power LED
+        drawPx(ctx, BODY_X + 7, BODY_Y + 10, 32, 36, '#d9538f');
+        for (let r = 0; r < 5; r++) {
+          drawPx(ctx, BODY_X + 10, BODY_Y + 14 + r * 6, 26, 2, '#4a1b33');
+        }
+        drawPx(ctx, BODY_X + 10, BODY_Y + 48, 4, 4, '#6ee7b7'); // power LED
+
+        // 10 Metallic Silver Stylophone Keys
+        const targetIdx = state === 'PLAYING' && step < RIFF.length ? RIFF[step] : -1;
+        for (let i = 0; i < NOTES.length; i++) {
+          const kx = KEYS_X + i * KEY_W;
+          const isTarget = i === targetIdx;
+          const isPressed = i === activeKey;
+
+          let fill = '#cfd8e3';
+          if (isPressed) fill = '#ff7eb6';
+          else if (isTarget) fill = Math.floor(animTime * 6) % 2 === 0 ? '#7ee8fa' : '#ffd166';
+
+          drawPx(ctx, kx, KEYS_Y, KEY_W - 2, KEY_H, fill);
+          drawPx(ctx, kx, KEYS_Y, KEY_W - 2, 4, '#ffffff'); // metallic sheen
+          ctx.strokeStyle = '#262038';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(kx, KEYS_Y, KEY_W - 2, KEY_H);
+
+          // Note label on key
+          ctx.font = '5px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isPressed ? '#ffffff' : '#1a1625';
+          ctx.fillText(NOTES[i].name, kx + (KEY_W - 2) / 2, KEYS_Y + KEY_H - 5);
+        }
+
+        // Animated Pixel Stylus
+        const sx = stylusX;
+        const sy = activeKey >= 0 ? KEYS_Y + 18 : KEYS_Y - 2;
+        drawPx(ctx, sx - 1, sy - 14, 3, 14, '#1a1625'); // black stylus body
+        drawPx(ctx, sx, sy - 12, 1, 10, '#7ee8fa');     // silver accent
+        drawPx(ctx, sx, sy, 1, 3, '#ffd166');           // metal tip
+
+        // Sparks, Confetti & Floating Texts
+        sparks.forEach((s) => drawPx(ctx, s.x, s.y, s.size, s.size, s.color));
+        if (state === 'VICTORY') {
+          confetti.forEach((c) => drawPx(ctx, c.x, c.y, c.w, c.h, c.color));
+        }
+        floatingTexts.forEach((ft) => {
+          ctx.font = '6px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0e0b16';
+          ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+        });
+      }
+
+      let lastTime = 0;
+      function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      window.addEventListener('load', () => requestAnimationFrame(loop));
+    })();
+  </script>
+</body>
+</html>
